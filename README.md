@@ -1,165 +1,128 @@
-# 🧠 Agentic AI SaaS – Technical Flow & Architecture
+# CortexFlow AI - Agentic Chat & Workflow Engine
 
 ## Project Overview
 
-Agentic AI SaaS is a full-stack, production-grade chat assistant platform that goes beyond simple conversation. Powered by state-of-the-art LLMs (Anthropic Claude, OpenAI GPT), it can **think, plan, and execute** using a wide variety of tools and APIs—just like a true AI agent. Users interact through a real-time streaming chat UI, while behind the scenes, the system dynamically orchestrates LLM reasoning, prompt engineering, memory, tool-calling, and data persistence.
-
-### What Makes It Unique?
-
-- **Agentic Orchestration:**  
-  Not just “chat”—the LLM can search, call APIs, read data, summarize, and combine steps to solve complex user tasks.
-
-- **Graph-Based Reasoning:**  
-  Built using [LangGraph](https://github.com/langchain-ai/langgraph), your app leverages a graph state machine to manage agent flows and decisions, ensuring flexible, robust, and explainable reasoning.
-
-- **Tool-Calling and Workflow Integration:**  
-  Tools are deployed via IBM’s [WxFlows](https://github.com/ibm/wxflows), which natively integrates with LangChain, enabling the agent to call APIs, process data, or trigger workflows—**dynamically chosen at runtime by the LLM**.
-
-- **Prompt Engineering & Caching:**  
-  Advanced system prompts instruct the AI on tool use and reasoning, while prompt caching slashes token usage, cuts costs, and makes the assistant lightning fast.
-
-- **Live Streaming UX:**  
-  Frontend uses **Server Sent Events (SSE)** to display streamed responses as they are generated—including live tool invocation and real-time “terminal” output.
-
-- **Modern Tech Stack:**  
-  - Next.js (frontend)
-  - TypeScript (all code)
-  - Tailwind CSS & shadcn-UI (design)
-  - Convex (cloud-native, serverless DB)
-  - Clerk (authentication)
-  - LangChain, LangGraph, WxFlows (agentic orchestration)
-  - Scalable, modular, and easy to extend
-
-### Example Use Cases
-
-- Ask questions and get direct answers, *or* let the agent search Google, fetch YouTube transcripts, analyze data, or connect with external APIs.
-- The system can chain together tools, do lookups, aggregate results, and present summaries—all in a natural chat flow.
-- “How do I cook Tiramisu?” → The agent fetches a recipe from the tool database and explains it step-by-step, streaming each stage to the user.
-
-### Who Is This For?
-
-- AI builders who want production-ready agentic architecture
-- SaaS founders building next-gen “AI with tools”
-- Teams who need explainability, modularity, and real-time feedback
-- Anyone who wants to see what modern LLMs can do with true **dynamic tool use**!
+CortexFlow AI is a full-stack, production-grade agentic chat platform that goes beyond simple conversation. Powered by state-of-the-art LLMs (Anthropic Claude, OpenAI GPT), it can **think, plan, and execute** using a wide variety of tools and APIs—just like a true AI agent. Users interact through a real-time streaming chat UI, while behind the scenes, the system dynamically orchestrates LLM reasoning, prompt engineering, memory, tool-calling, and data persistence.
 
 ---
 
-## 📚 Full Documentation
+## 🚀 Key Features
 
-See the detailed docs for architecture, setup, and extensibility:
-
-[**→ View the Documentation**](https://github.com/kunalrajput7/agentic_ai_saas/blob/master/docs/Agentic_AI_Saas_Documentation.pdf)
-
-
-## System Architecture & Flow Overview
-
-### 1. User Experience (Frontend)
-
-- The user interacts with a chat interface built using **Next.js** and **React**.
-- Messages are displayed in real time using a modern UI powered by Tailwind and shadcn-UI.
-- The UI supports **streamed responses** from the backend using **Server Sent Events (SSE)** for a “true streaming” chat experience.
+- **Real-time streaming chat** (SSE) with incremental token rendering
+- **Agentic workflows** using LangGraph + Wxflows (tool calling + decision routing)
+- **Smart prompt caching** that reduces token usage and lowers cost
+- **Persistent chat history** backed by Convex (serverless DB)
+- **Secure user auth** via Clerk (session + identity management)
+- **Extensible tooling** via Wxflows tool registry (add your own tools)
+- **Modern stack**: Next.js 15, Turbopack, Tailwind CSS, React 19
 
 ---
 
-### 2. Message Submission & Real-Time Streaming (SSE)
+## 🧩 Tech Stack
 
-- When a user submits a message:
-    - The frontend displays the message instantly.
-    - An **SSE connection** is opened to `/api/chat/stream`.
-- **SSE** allows the backend to stream the AI’s response chunk-by-chunk, so users see the assistant “typing” in real time, not waiting for the whole reply.
-
----
-
-### 3. Backend Orchestration Flow
-
-#### a. Message Intake
-
-- The backend receives:
-    - The user’s new message
-    - Full chat history
-    - User/session info
-- Converts messages into **LangChain** message objects for the LLM.
-
-#### b. Prompt Engineering
-
-- Every conversation starts with a **system prompt** (`systemMessage.ts`).
-    - Instructs the agent about its behavior, available tools, and style.
-    - Contains detailed tool descriptions and rules.
-- **Prompt engineering** ensures the AI “understands” its role and the available actions.
-
-#### c. Prompt Caching
-
-- **Prompt caching** is enabled to optimize cost and speed:
-    - System prompt, latest message, and second-to-last human message are flagged for caching.
-    - Reduces repetitive token usage on common instructions.
-    - Speeds up LLM responses and lowers costs.
+- **Frontend**: Next.js 15 (App Router), React 19, Tailwind CSS
+- **Authentication**: Clerk
+- **Backend DB**: Convex (serverless persistence + functions)
+- **Agent Framework**: LangChain + LangGraph (state graphs, caching, streaming)
+- **Tool Orchestration**: Wxflows SDK (tool registry + execution)
+- **LLMs**: Anthropic Claude (via `@langchain/anthropic`)
+- **Streaming**: Server-Sent Events (SSE) for incremental UI updates
 
 ---
 
-#### d. Orchestration: LangChain + LangGraph + WxFlows
+## 🔧 Getting Started (Local)
 
-##### i. LangChain
+### 1) Prerequisites
 
-- Provides building blocks:
-    - Message handling
-    - Tools and agents
-    - LLM integration
-    - Memory and conversation state
+- Node.js (recommended latest LTS)
+- pnpm (project uses pnpm)
+- Convex account + CLI (`npm i -g convex`)
+- Clerk account (for auth)
+- Wxflows account / tool registry (for tool execution)
+- Anthropic API key (or swap to another model as needed)
 
-##### ii. LangGraph
+### 2) Clone + Install
 
-- Orchestrates conversation flow using a **graph-based state machine**:
-    - **Agent node:** Main LLM reasoning step (decides what to do next)
-    - **Tool nodes:** Interface for calling external APIs/tools via WxFlows
-    - **Edges** determine how the agent moves between nodes based on the conversation state
+```bash
+pnpm install
+```
 
-##### iii. WxFlows
+### 3) Configure Environment Variables
 
-- **LLM-native orchestration platform** (by IBM)
-- Hosts tools and exposes them as APIs for the agent
-- Deeply integrates with LangChain and LangGraph
-- Allows tools to be dynamically selected and invoked by the LLM at runtime
+Create a `.env.local` in the project root with the following values:
+
+```env
+# Convex
+NEXT_PUBLIC_CONVEX_URL=YOUR_CONVEX_URL
+
+# Clerk (required for authentication)
+# See Clerk docs for values like CLERK_JWT_ISSUER_DOMAIN + frontend API keys
+CLERK_JWT_ISSUER_DOMAIN=YOUR_CLERK_JWT_ISSUER_DOMAIN
+
+# Wxflows (tool execution engine)
+WXFLOWS_ENDPOINT=https://YOUR_WXFLOWS_ENDPOINT
+WXFLOWS_APIKEY=YOUR_WXFLOWS_API_KEY
+
+# LLM Provider
+ANTHROPIC_API_KEY=YOUR_ANTHROPIC_API_KEY
+```
+
+> ⚠️ The app currently uses **Anthropic Claude** via LangChain. You can swap to another model provider by updating `lib/langgraph.ts`.
+
+### 4) Run Convex (local dev)
+
+```bash
+convex dev
+```
+
+> This spins up the Convex local dev server and deploys the schema in `convex/schema.ts`.
+
+### 5) Start the App
+
+```bash
+pnpm dev
+```
+
+Visit `http://localhost:3000` and authenticate to begin using the agentic chat.
 
 ---
 
-#### e. Agentic Reasoning Loop
+## 🧠 How it Works (High Level)
 
-1. **LangGraph** invokes the agent node with all relevant context and prompt caching.
-2. The LLM (agent) decides:
-    - Reply directly, or
-    - Call one or more tools (using WxFlows)
-3. If a tool call is needed:
-    - The relevant tool node is triggered via LangGraph.
-    - Tool executes (API call, database lookup, etc.) and returns a result.
-    - Result is passed back to the agent for final reasoning and reply.
-4. Assistant’s reply is **streamed** back to the user over SSE (including intermediate tool execution if relevant).
+1. **UI sends a message**: Frontend streams user input to `/api/chat/stream`.
+2. **LangGraph workflow**: `lib/langgraph.ts` builds a state graph and invokes the LLM with tool bindings.
+3. **Tool execution**: If the LLM requests a tool, LangGraph routes the call through Wxflows tools (via `@wxflows/sdk`).
+4. **Streaming output**: Responses are streamed back to the UI via SSE (token-by-token).
+5. **Persistence**: Chats + messages are stored in Convex (`convex/schema.ts`).
 
 ---
 
-### 4. Real-Time Streaming and Tool Output
+## 🗂️ Project Structure
 
-- Text is streamed token-by-token in chat bubbles.
-- **Tool usage** is shown in a “terminal-like” UI, displaying live tool invocation and result for transparency and debugging.
-
----
-
-### 5. Data Persistence
-
-- All messages (user, assistant, tool) are saved to **Convex** database for session continuity and analytics.
+- `app/` – Next.js app routes, pages, and API endpoints
+- `components/` – UI components (chat interface, message bubbles, sidebar)
+- `lib/` – core logic (LangGraph workflow, Convex client setup, utilities)
+- `convex/` – Convex schema + functions + auth config
+- `wxflows/` – Wxflows GraphQL tooling definitions
+- `docs/` – documentation assets (PDF)
 
 ---
 
-## Sequence Diagram (Text Version)
+## 📄 Documentation
 
-```mermaid
-sequenceDiagram
-  User->>Frontend: Types message
-  Frontend->>Backend (/api/chat/stream): Sends message via SSE
-  Backend->>LangGraph: Processes message (with system prompt & cache)
-  LangGraph->>Agent Node: LLM decides next step
-  Agent Node->>Tool Node (WxFlows): (If needed) Calls external tool(s)
-  Tool Node->>Agent Node: Returns tool result
-  Agent Node->>Backend: Returns final response
-  Backend->>Frontend: Streams response (tokens, tool output)
-  Frontend->>User: Renders chat & terminal blocks in real time
+The full project documentation is available at `docs/Agentic_AI_Saas_Documentation.pdf`.
+
+---
+
+## 🧪 Scripts
+
+- `pnpm dev` – Run Next.js locally (Turbopack)
+- `pnpm build` – Build for production
+- `pnpm start` – Start production server
+- `pnpm lint` – Run ESLint
+
+---
+
+## 🤝 Contributing
+
+Feel free to open issues or pull requests. This project is designed to be extended with additional tools, workflows, and model providers.
